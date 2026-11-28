@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -11,128 +12,200 @@
   <title>AI MASTER</title>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#" data-page="home" aria-label="AI MASTER - الرئيسية">
-      <span class="brand-mark">✦</span>
-      <span><b>AI MASTER</b><small>IMAGE & VIDEO STUDIO</small></span>
-    </a>
-    <button class="icon-btn" id="themeInfo" type="button" aria-label="معلومات عن التطبيق">ⓘ</button>
-  </header>
 
-  <main>
-    <section class="hero">
-      <div class="eyebrow">استوديو الإبداع الخاص بك</div>
-      <h1>حوّل أفكارك<br><span>إلى واقع بصري</span></h1>
-      <p>أنشئ الصور، احتفظ بشخصياتك، ونظّم فيديوهاتك في مساحة واحدة.</p>
-      <div class="hero-actions">
-        <button class="primary" type="button" data-page="images">ابدأ إنشاء صورة <span>✦</span></button>
-        <button class="secondary" type="button" data-page="videos">استوديو الفيديو</button>
+<header class="topbar">
+  <a class="brand" href="#" data-page="home" aria-label="AI MASTER - الرئيسية">
+    <span class="brand-mark">✦</span>
+    <span><b>AI MASTER</b><small>IMAGE & VIDEO STUDIO</small></span>
+  </a>
+  <button class="icon-btn" id="themeInfo" type="button" aria-label="معلومات عن التطبيق">ⓘ</button>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow">استوديو الإبداع الخاص بك</div>
+    <h1>حوّل أفكارك<br><span>إلى واقع بصري</span></h1>
+    <p>أنشئ الصور، احتفظ بشخصياتك، ونظّم فيديوهاتك في مساحة واحدة.</p>
+    <div class="hero-actions">
+      <button class="primary" type="button" data-page="images">ابدأ إنشاء صورة <span>✦</span></button>
+      <button class="secondary" type="button" data-page="videos">استوديو الفيديو</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div><span class="eyebrow">WORKSPACE</span><h2>مساحة العمل</h2></div>
+      <span class="status">AI MASTER</span>
+    </div>
+    <div class="tiles">
+      <button class="tile" type="button" data-page="images"><span class="tile-icon">▧</span><b>توليد الصور</b><small>من وصف نصي وصورة مرجعية</small></button>
+      <button class="tile" type="button" data-page="videos"><span class="tile-icon">▶</span><b>استوديو الفيديو</b><small>تجهيز واستيراد الفيديو</small></button>
+      <button class="tile" type="button" data-page="edit"><span class="tile-icon">✎</span><b>معاينة الصور</b><small>رفع صورة وكتابة التعديل</small></button>
+      <button class="tile" type="button" data-page="characters"><span class="tile-icon">♙</span><b>شخصياتي</b><small>حفظ مراجع الشخصيات</small></button>
+    </div>
+  </section>
+
+  <section class="panel page active" id="home">
+    <div class="section-head">
+      <div><span class="eyebrow">PRIVATE LIBRARY</span><h2>أحدث أعمالك</h2></div>
+      <button class="text-btn" type="button" data-page="gallery">عرض المعرض ←</button>
+    </div>
+    <div id="recent" class="empty">
+      <span>▧</span><b>معرضك ينتظرك</b><small>ستظهر هنا أحدث الصور التي تحفظها.</small>
+    </div>
+  </section>
+
+  <section class="panel page" id="images">
+    <span class="eyebrow">IMAGE STUDIO</span>
+    <h2>إنشاء صورة</h2>
+
+    <label for="imagePrompt">وصف الصورة</label>
+    <textarea id="imagePrompt" maxlength="2048" placeholder="صف المشهد الذي تريد إنشاءه بالتفصيل..."></textarea>
+    <div class="field-meta"><small>الحد الأقصى 2048 حرفاً</small><small id="imagePromptCount">0 / 2048</small></div>
+
+    <label for="imageCharacter">اختر شخصية محفوظة (اختياري)</label>
+    <select id="imageCharacter"><option value="">بدون شخصية</option></select>
+
+    <div class="reference-panel" id="imageReferencePanel">
+      <div class="reference-heading">
+        <span class="reference-icon">▧＋</span>
+        <div>
+          <b>Image de référence</b>
+          <small>الصورة المرجعية لمولّد الصور</small>
+        </div>
       </div>
-    </section>
+      <label class="upload-box" for="imageReferenceFile">
+        <input type="file" id="imageReferenceFile" accept="image/*">
+        <span>＋</span>
+        <b>إضافة صورة مرجعية</b>
+        <small>اختر صورة من هاتفك — حتى 10 ميغابايت</small>
+      </label>
+      <label for="imageReferenceSelect">أو اختر صورة من مكتبتك المرجعية</label>
+      <select id="imageReferenceSelect">
+        <option value="">بدون صورة مرجعية</option>
+      </select>
+      <img id="imageReferencePreview" class="preview hidden" alt="معاينة الصورة المرجعية لمولّد الصور">
+      <button class="secondary full" type="button" id="imageReferenceClear">إلغاء اختيار الصورة المرجعية</button>
+    </div>
 
-    <section class="section">
-      <div class="section-head">
-        <div><span class="eyebrow">WORKSPACE</span><h2>مساحة العمل</h2></div>
-        <span class="status">AI MASTER</span>
+    <div class="form-row">
+      <label for="ratio">نسبة الأبعاد</label>
+      <select id="ratio">
+        <option>9:16 عمودي</option>
+        <option>1:1 مربع</option>
+        <option>16:9 أفقي</option>
+      </select>
+    </div>
+
+    <div class="notice">اختيار الشخصية يضيف وصفها إلى الطلب. استخدام الصورة المرجعية مع محرك يدعم الصور يساعد على الحفاظ على الهوية والتفاصيل.</div>
+    <button class="primary full" type="button" id="imageDemo">✨ توليد الصورة الآن</button>
+    <p id="imageMsg" class="hint" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel page" id="videos">
+    <span class="eyebrow">AI MASTER VIDEO STUDIO</span>
+    <h2>استوديو الفيديو</h2>
+
+    <label for="videoEngine">طريقة العمل</label>
+    <select id="videoEngine"><option value="auto">Google Flow (استيراد يدوي)</option></select>
+
+    <label for="videoPrompt">وصف الفيديو والحركة</label>
+    <textarea id="videoPrompt" placeholder="صف المشهد وحركة الأشخاص والكاميرا والإضاءة..."></textarea>
+
+    <div class="reference-panel" id="videoReferencePanel">
+      <div class="reference-heading">
+        <span class="reference-icon">▧＋</span>
+        <div>
+          <b>Image de référence</b>
+          <small>الصورة المرجعية لمولّد الفيديو</small>
+        </div>
       </div>
-      <div class="tiles">
-        <button class="tile" type="button" data-page="images"><span class="tile-icon">▧</span><b>توليد الصور</b><small>من وصف نصي</small></button>
-        <button class="tile" type="button" data-page="videos"><span class="tile-icon">▶</span><b>استوديو الفيديو</b><small>تجهيز واستيراد الفيديو</small></button>
-        <button class="tile" type="button" data-page="edit"><span class="tile-icon">✎</span><b>معاينة الصور</b><small>رفع صورة وكتابة التعديل</small></button>
-        <button class="tile" type="button" data-page="characters"><span class="tile-icon">♙</span><b>شخصياتي</b><small>حفظ مراجع الشخصيات</small></button>
-      </div>
-    </section>
-
-    <section class="panel page active" id="home">
-      <div class="section-head">
-        <div><span class="eyebrow">PRIVATE LIBRARY</span><h2>أحدث أعمالك</h2></div>
-        <button class="text-btn" type="button" data-page="gallery">عرض المعرض ←</button>
-      </div>
-      <div id="recent" class="empty">
-        <span>▧</span><b>معرضك ينتظرك</b><small>ستظهر هنا أحدث الصور التي تحفظها.</small>
-      </div>
-    </section>
-
-    <section class="panel page" id="images">
-      <span class="eyebrow">IMAGE STUDIO</span>
-      <h2>إنشاء صورة</h2>
-      <label for="imagePrompt">وصف الصورة</label>
-      <textarea id="imagePrompt" maxlength="2048" placeholder="صف المشهد الذي تريد إنشاءه بالتفصيل..."></textarea>
-      <div class="field-meta"><small>الحد الأقصى 2048 حرفاً</small><small id="imagePromptCount">0 / 2048</small></div>
-
-      <label for="imageCharacter">اختر شخصية محفوظة (اختياري)</label>
-      <select id="imageCharacter"><option value="">بدون شخصية</option></select>
-
-      <div class="form-row">
-        <label for="ratio">نسبة الأبعاد</label>
-        <select id="ratio"><option>9:16 عمودي</option><option>1:1 مربع</option><option>16:9 أفقي</option></select>
-      </div>
-      <div class="notice">اكتب وصفاً واضحاً. اختيار الشخصية يضيف وصفها إلى الطلب، لكنه لا يضمن تطابق الوجه بنسبة 100% بين الصور.</div>
-      <button class="primary full" type="button" id="imageDemo">✨ توليد الصورة الآن</button>
-      <p id="imageMsg" class="hint" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="panel page" id="videos">
-      <span class="eyebrow">AI MASTER VIDEO STUDIO</span>
-      <h2>استوديو الفيديو</h2>
-      <label for="videoEngine">طريقة العمل</label>
-      <select id="videoEngine"><option value="auto">Google Flow (استيراد يدوي)</option></select>
-      <label for="videoPrompt">وصف الفيديو والحركة</label>
-      <textarea id="videoPrompt" placeholder="صف المشهد وحركة الأشخاص والكاميرا والإضاءة..."></textarea>
       <label class="upload-box" for="videoImage">
         <input type="file" id="videoImage" accept="image/*">
-        <span>＋</span><b>اختر صورة مرجعية (اختياري)</b><small>JPG أو PNG أو WEBP — حتى 10 ميغابايت</small>
+        <span>＋</span>
+        <b>إضافة صورة مرجعية للفيديو</b>
+        <small>JPG أو PNG أو WEBP — حتى 10 ميغابايت</small>
       </label>
+      <label for="videoReferenceSelect">أو اختر صورة من مكتبتك المرجعية</label>
+      <select id="videoReferenceSelect">
+        <option value="">بدون صورة مرجعية</option>
+      </select>
       <img id="videoPreview" class="preview hidden" alt="معاينة الصورة المرجعية للفيديو">
-      <div class="form-row">
-        <label for="videoDuration">المدة المستهدفة</label>
-        <select id="videoDuration"><option value="5">5 ثوانٍ</option><option value="8" selected>8 ثوانٍ</option><option value="10">10 ثوانٍ</option></select>
+      <button class="secondary full" type="button" id="videoReferenceClear">إلغاء اختيار الصورة المرجعية</button>
+    </div>
+
+    <div class="form-row">
+      <label for="videoDuration">المدة المستهدفة</label>
+      <select id="videoDuration">
+        <option value="5">5 ثوانٍ</option>
+        <option value="8" selected>8 ثوانٍ</option>
+        <option value="10">10 ثوانٍ</option>
+      </select>
+    </div>
+
+    <div class="notice">يتم إنشاء الفيديو في Google Flow خارج AI MASTER حالياً. اختر الصورة المرجعية هنا ثم استخدمها داخل Flow عند إنشاء الفيديو.</div>
+    <button class="primary full" type="button" id="videoDemo">حفظ وصف الفيديو</button>
+    <p id="videoMsg" class="hint" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel page" id="edit">
+    <span class="eyebrow">IMAGE WORKSPACE</span>
+    <h2>معاينة وتجهيز تعديل صورة</h2>
+    <label class="upload-box" for="editFile">
+      <input type="file" id="editFile" accept="image/*">
+      <span>＋</span><b>ارفع صورة من هاتفك</b><small>صورة حتى 15 ميغابايت</small>
+    </label>
+    <img id="editPreview" class="preview hidden" alt="معاينة الصورة المختارة">
+    <label for="editPrompt">ما التعديل المطلوب؟</label>
+    <textarea id="editPrompt" placeholder="اكتب التغييرات التي تريد تنفيذها..."></textarea>
+    <div class="notice">هذه النسخة تدعم رفع الصورة ومعاينتها وكتابة تعليمات التعديل. تنفيذ تعديل الصورة مباشرة يحتاج إلى نقطة API مخصصة لمعالجة الصور.</div>
+  </section>
+
+  <section class="panel page" id="characters">
+    <span class="eyebrow">CHARACTER VAULT</span>
+    <h2>شخصياتي</h2>
+
+    <label for="charName">اسم الشخصية</label>
+    <input id="charName" maxlength="60" placeholder="مثلاً: ليلى">
+
+    <label for="charDesc">الوصف الثابت</label>
+    <textarea id="charDesc" maxlength="1500" placeholder="الملامح، الشعر، الملابس، العمر البالغ، السمات الثابتة..."></textarea>
+
+    <div class="reference-panel" id="characterReferencePanel">
+      <div class="reference-heading">
+        <span class="reference-icon">♙＋</span>
+        <div>
+          <b>Image de référence</b>
+          <small>اربط صورة مرجعية بهذه الشخصية</small>
+        </div>
       </div>
-      <div class="notice">يتم إنشاء الفيديو في Google Flow خارج AI MASTER. انسخ الوصف، أنشئ الفيديو هناك، ثم نزّله واستورده إلى معرضك هنا.</div>
-      <button class="primary full" type="button" id="videoDemo">حفظ وصف الفيديو</button>
-      <p id="videoMsg" class="hint" role="status" aria-live="polite"></p>
-    </section>
+      <label for="charReferenceSelect">اختر صورة من مكتبتك المرجعية</label>
+      <select id="charReferenceSelect">
+        <option value="">بدون صورة مرجعية</option>
+      </select>
+      <p class="hint">يمكنك رفع الصورة من مولّد الصور أو الفيديو أولاً، ثم اختيارها هنا.</p>
+    </div>
 
-    <section class="panel page" id="edit">
-      <span class="eyebrow">IMAGE WORKSPACE</span>
-      <h2>معاينة وتجهيز تعديل صورة</h2>
-      <label class="upload-box" for="editFile">
-        <input type="file" id="editFile" accept="image/*">
-        <span>＋</span><b>ارفع صورة من هاتفك</b><small>صورة حتى 15 ميغابايت</small>
-      </label>
-      <img id="editPreview" class="preview hidden" alt="معاينة الصورة المختارة">
-      <label for="editPrompt">ما التعديل المطلوب؟</label>
-      <textarea id="editPrompt" placeholder="اكتب التغييرات التي تريد تنفيذها..."></textarea>
-      <div class="notice">هذه النسخة تدعم رفع الصورة ومعاينتها وكتابة تعليمات التعديل. تنفيذ تعديل الصورة مباشرة يحتاج إلى نقطة API مخصصة لمعالجة الصور، وهي غير موجودة في خدمة توليد الصور الحالية.</div>
-    </section>
+    <button class="primary full" type="button" id="saveCharacter">حفظ الشخصية</button>
+    <div id="characterList" class="stack"></div>
+  </section>
 
-    <section class="panel page" id="characters">
-      <span class="eyebrow">CHARACTER VAULT</span>
-      <h2>شخصياتي</h2>
-      <label for="charName">اسم الشخصية</label>
-      <input id="charName" maxlength="60" placeholder="مثلاً: ليلى">
-      <label for="charDesc">الوصف الثابت</label>
-      <textarea id="charDesc" maxlength="1500" placeholder="الملامح، الشعر، الملابس، العمر البالغ، السمات الثابتة..."></textarea>
-      <button class="primary full" type="button" id="saveCharacter">حفظ الشخصية</button>
-      <div id="characterList" class="stack"></div>
-    </section>
+  <section class="panel page" id="gallery">
+    <span class="eyebrow">MY PRIVATE GALLERY</span>
+    <h2>معرضي الخاص</h2>
+    <div class="notice">تُحفظ الصور والفيديوهات والشخصيات محلياً على هذا المتصفح والجهاز. احذف بيانات المتصفح أو غيّر الجهاز وقد تفقد هذه الملفات؛ احتفظ بنسخ منها على هاتفك.</div>
+    <div id="galleryItems" class="gallery-grid"></div>
+  </section>
+</main>
 
-    <section class="panel page" id="gallery">
-      <span class="eyebrow">MY PRIVATE GALLERY</span>
-      <h2>معرضي الخاص</h2>
-      <div class="notice">تُحفظ الصور والفيديوهات والشخصيات محلياً على هذا المتصفح والجهاز. احذف بيانات المتصفح أو غيّر الجهاز وقد تفقد هذه الملفات؛ احتفظ بنسخ منها على هاتفك.</div>
-      <div id="galleryItems" class="gallery-grid"></div>
-    </section>
-  </main>
+<nav class="bottom-nav" aria-label="التنقل الرئيسي">
+  <button class="nav-item selected" type="button" data-page="home"><span>⌂</span><small>الرئيسية</small></button>
+  <button class="nav-item" type="button" data-page="images"><span>▧</span><small>الصور</small></button>
+  <button class="nav-item" type="button" data-page="videos"><span>▶</span><small>الفيديو</small></button>
+  <button class="nav-item" type="button" data-page="gallery"><span>▦</span><small>المعرض</small></button>
+</nav>
 
-  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
-    <button class="nav-item selected" type="button" data-page="home"><span>⌂</span><small>الرئيسية</small></button>
-    <button class="nav-item" type="button" data-page="images"><span>▧</span><small>الصور</small></button>
-    <button class="nav-item" type="button" data-page="videos"><span>▶</span><small>الفيديو</small></button>
-    <button class="nav-item" type="button" data-page="gallery"><span>▦</span><small>المعرض</small></button>
-  </nav>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js" defer></script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js" defer></script>
 </body>
 </html>
