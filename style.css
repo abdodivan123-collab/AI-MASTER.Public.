@@ -195,3 +195,101 @@ textarea:focus, input:focus, select:focus { border-color: var(--purple); }
   .gallery-actions { gap: 4px; }
   .gallery-action { padding: 6px 7px; font-size: 10px; }
 }
+
+/* AI MASTER — Shared Reference Image UI */
+
+.reference-panel {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(145deg, #191927, #11111a);
+}
+
+.reference-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.reference-heading b,
+.reference-heading small {
+  display: block;
+}
+
+.reference-heading b {
+  color: var(--silver);
+  font-size: 15px;
+}
+
+.reference-heading small {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.reference-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid #7654bd;
+  border-radius: 14px;
+  color: var(--purple);
+  background: #29203e;
+  font-size: 23px;
+}
+
+.reference-panel .upload-box {
+  margin: 12px 0;
+  min-height: 120px;
+}
+
+.reference-panel select {
+  margin-bottom: 12px;
+}
+
+.reference-panel .preview {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #08080d;
+}
+
+.reference-panel .full {
+  width: 100%;
+}
+
+.reference-panel .hint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.field-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 5px 2px 14px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 380px) {
+  .reference-panel {
+    padding: 12px;
+  }
+
+  .reference-icon {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+
