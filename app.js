@@ -911,3 +911,398 @@ window.addEventListener("beforeunload", () => {
   clearGalleryVideoURLs();
   if (activeModalURL) URL.revokeObjectURL(activeModalURL);
 });
+
+/* =====================================================
+   AI MASTER — SHARED REFERENCE IMAGE LIBRARY
+   مكتبة الصور المرجعية المشتركة
+   مستقلة عن قاعدة بيانات المعرض الحالي.
+===================================================== */
+
+const REFERENCE_DB_NAME = "AIMASTER_REFERENCE_DB";
+const REFERENCE_STORE = "references";
+
+let referenceDBPromise = null;
+const referencePreviewURLs = new Map();
+
+function openReferenceDB() {
+  if (!("indexedDB" in window)) {
+    return Promise.reject(new Error("التخزين المحلي غير مدعوم"));
+  }
+
+  if (!referenceDBPromise) {
+    referenceDBPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(REFERENCE_DB_NAME, 1);
+
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(REFERENCE_STORE)) {
+          db.createObjectStore(REFERENCE_STORE, { keyPath: "id" });
+        }
+      };
+
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => {
+        referenceDBPromise = null;
+        reject(request.error || new Error("تعذر فتح مكتبة الصور المرجعية"));
+      };
+    });
+  }
+
+  return referenceDBPromise;
+}
+
+async function saveReferenceRecord(item) {
+  const db = await openReferenceDB();
+
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(REFERENCE_STORE, "readwrite");
+    tx.objectStore(REFERENCE_STORE).put(item);
+
+    tx.oncomplete = () => resolve(item);
+    tx.onerror = () => reject(tx.error || new Error("تعذر حفظ الصورة المرجعية"));
+    tx.onabort = () => reject(tx.error || new Error("تم إلغاء الحفظ"));
+  });
+}
+
+async function getReferenceRecords() {
+  const db = await openReferenceDB();
+
+  return new Promise((resolve, reject) => {
+    const request = db
+      .transaction(REFERENCE_STORE, "readonly")
+      .objectStore(REFERENCE_STORE)
+      .getAll();
+
+    request.onsuccess = () => resolve(request.result || []);
+    request.onerror = () => reject(request.error || new Error("تعذرت قراءة الصور المرجعية"));
+  });
+}
+
+async function deleteReferenceRecord(id) {
+  const db = await openReferenceDB();
+
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(REFERENCE_STORE, "readwrite");
+    tx.objectStore(REFERENCE_STORE).delete(id);
+
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || new Error("تعذر حذف الصورة المرجعية"));
+  });
+}
+
+function createReferenceURL(id, blob) {
+  const previous = referencePreviewURLs.get(id);
+  if (previous) URL.revokeObjectURL(previous);
+
+  const url = URL.createObjectURL(blob);
+  referencePreviewURLs.set(id, url);
+  return url;
+}
+
+function showReferencePreview(selectId, previewId, records) {
+  const select = $("#" + selectId);
+  const preview = $("#" + previewId);
+
+  if (!select || !preview) return;
+
+  const record = records.find(item => item.id === select.value);
+
+  if (!record) {
+    preview.removeAttribute("src");
+    preview.classList.add("hidden");
+    return;
+  }
+
+  preview.src = createReferenceURL(record.id, record.blob);
+  preview.classList.remove("hidden");
+}
+
+async function refreshReferenceSelectors() {
+  try {
+    const records = await getReferenceRecords();
+    records.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+
+    const selectorIds = [
+      "imageReferenceSelect",
+      "videoReferenceSelect",
+      "charReferenceSelect"
+    ];
+
+    selectorIds.forEach(id => {
+      const select = $("#" + id);
+      if (!select) return;
+
+      const previous = select.value;
+      select.replaceChildren();
+
+      const empty = document.createElement("option");
+      empty.value = "";
+      empty.textContent = "بدون صورة مرجعية";
+      select.appendChild(empty);
+
+      records.forEach(record => {
+        const option = document.createElement("option");
+        option.value = record.id;
+        option.textContent = record.name || "صورة مرجعية";
+        select.appendChild(option);
+      });
+
+      if (records.some(item => item.id === previous)) {
+        select.value = previous;
+      }
+    });
+
+    showReferencePreview("imageReferenceSelect", "imageReferencePreview", records);
+    showReferencePreview("videoReferenceSelect", "videoPreview", records);
+
+    const characterSelect = $("#charReferenceSelect");
+    const selectedCharacter = $("#imageCharacter");
+
+    if (characterSelect && selectedCharacter && selectedCharacter.value !== "") {
+      const character = getCharacters()[Number(selectedCharacter.value)];
+      if (character?.referenceId && records.some(item => item.id === character.referenceId)) {
+        characterSelect.value = character.referenceId;
+      }
+    }
+  } catch (error) {
+    console.error("Reference library:", error);
+    toast("تعذر تحميل مكتبة الصور المرجعية");
+  }
+}
+
+async function addReferenceImage(file, source) {
+  if (!file) return null;
+
+  if (!file.type.startsWith("image/")) {
+    throw new Error("اختر ملف صورة صالحاً");
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    throw new Error("حجم الصورة يجب ألا يتجاوز 10 ميغابايت");
+  }
+
+  const record = {
+    id: "ref-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+    name: file.name || "صورة مرجعية",
+    blob: file,
+    type: file.type,
+    size: file.size,
+    source,
+    createdAt: new Date().toISOString()
+  };
+
+  await saveReferenceRecord(record);
+  await refreshReferenceSelectors();
+
+  return record;
+}
+
+// رفع صورة من مولّد الصور
+$("#imageReferenceFile")?.addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  try {
+    const record = await addReferenceImage(file, "images");
+    const select = $("#imageReferenceSelect");
+
+    if (select) {
+      select.value = record.id;
+      const records = await getReferenceRecords();
+      showReferencePreview("imageReferenceSelect", "imageReferencePreview", records);
+    }
+
+    toast("تم حفظ الصورة في المكتبة المرجعية");
+  } catch (error) {
+    console.error(error);
+    toast(error.message || "تعذر حفظ الصورة المرجعية");
+  }
+
+  event.target.value = "";
+});
+
+// رفع صورة من مولّد الفيديو
+$("#videoImage")?.addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  try {
+    const record = await addReferenceImage(file, "videos");
+    const select = $("#videoReferenceSelect");
+
+    if (select) {
+      select.value = record.id;
+      const records = await getReferenceRecords();
+      showReferencePreview("videoReferenceSelect", "videoPreview", records);
+    }
+
+    toast("تم حفظ الصورة وأصبحت متاحة في المولّدين");
+  } catch (error) {
+    console.error(error);
+    toast(error.message || "تعذر حفظ الصورة المرجعية");
+  }
+});
+
+// اختيار صورة محفوظة في مولّد الصور
+$("#imageReferenceSelect")?.addEventListener("change", async () => {
+  const records = await getReferenceRecords();
+  showReferencePreview("imageReferenceSelect", "imageReferencePreview", records);
+});
+
+// اختيار صورة محفوظة في مولّد الفيديو
+$("#videoReferenceSelect")?.addEventListener("change", async () => {
+  const records = await getReferenceRecords();
+  showReferencePreview("videoReferenceSelect", "videoPreview", records);
+});
+
+// إلغاء اختيار صورة مولّد الصور
+$("#imageReferenceClear")?.addEventListener("click", () => {
+  const select = $("#imageReferenceSelect");
+  const preview = $("#imageReferencePreview");
+
+  if (select) select.value = "";
+  if (preview) {
+    preview.removeAttribute("src");
+    preview.classList.add("hidden");
+  }
+
+  toast("تم إلغاء اختيار الصورة المرجعية");
+});
+
+// إلغاء اختيار صورة مولّد الفيديو
+$("#videoReferenceClear")?.addEventListener("click", () => {
+  const select = $("#videoReferenceSelect");
+  const preview = $("#videoPreview");
+
+  if (select) select.value = "";
+  if (preview) {
+    preview.removeAttribute("src");
+    preview.classList.add("hidden");
+  }
+
+  if (videoImageURL) {
+    URL.revokeObjectURL(videoImageURL);
+    videoImageURL = null;
+  }
+
+  toast("تم إلغاء اختيار الصورة المرجعية");
+});
+
+// ربط الصورة المرجعية بالشخصية عند حفظها
+$("#saveCharacter")?.addEventListener("click", () => {
+  const name = $("#charName")?.value.trim();
+  const referenceId = $("#charReferenceSelect")?.value || "";
+
+  if (!name || !referenceId) return;
+
+  queueMicrotask(() => {
+    const characters = getCharacters();
+    const character = [...characters].reverse().find(item =>
+      item.name?.toLowerCase() === name.toLowerCase()
+    );
+
+    if (!character) return;
+
+    character.referenceId = referenceId;
+
+    if (writeStorage("ai_master_characters", characters)) {
+      toast("تم ربط الصورة المرجعية بالشخصية");
+    }
+  });
+});
+
+// عند اختيار شخصية، اعرض صورتها المرجعية إن كانت مرتبطة بها
+$("#imageCharacter")?.addEventListener("change", async () => {
+  const select = $("#imageCharacter");
+  const referenceSelect = $("#imageReferenceSelect");
+
+  if (!select || !referenceSelect || select.value === "") return;
+
+  const character = getCharacters()[Number(select.value)];
+  if (!character?.referenceId) return;
+
+  const records = await getReferenceRecords();
+
+  if (records.some(item => item.id === character.referenceId)) {
+    referenceSelect.value = character.referenceId;
+    showReferencePreview("imageReferenceSelect", "imageReferencePreview", records);
+  }
+});
+
+// حذف صورة مرجعية من المكتبة دون المساس بالمعرض
+function setupReferenceDeleteButtons() {
+  [
+    ["imageReferencePanel", "imageReferenceSelect", "imageReferencePreview"],
+    ["videoReferencePanel", "videoReferenceSelect", "videoPreview"],
+    ["characterReferencePanel", "charReferenceSelect", null]
+  ].forEach(([panelId, selectId, previewId]) => {
+    const panel = $("#" + panelId);
+    if (!panel || panel.querySelector(".reference-delete")) return;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "secondary full reference-delete";
+    button.textContent = "حذف الصورة المرجعية من المكتبة";
+
+    button.addEventListener("click", async () => {
+      const select = $("#" + selectId);
+      const id = select?.value;
+
+      if (!id) return toast("اختر صورة مرجعية أولاً");
+      if (!confirm("هل تريد حذف هذه الصورة من المكتبة المرجعية؟")) return;
+
+      try {
+        await deleteReferenceRecord(id);
+
+        const characters = getCharacters();
+        let changed = false;
+
+        characters.forEach(character => {
+          if (character.referenceId === id) {
+            delete character.referenceId;
+            changed = true;
+          }
+        });
+
+        if (changed) writeStorage("ai_master_characters", characters);
+
+        const oldURL = referencePreviewURLs.get(id);
+        if (oldURL) {
+          URL.revokeObjectURL(oldURL);
+          referencePreviewURLs.delete(id);
+        }
+
+        await refreshReferenceSelectors();
+        if (previewId) {
+          const preview = $("#" + previewId);
+          preview?.removeAttribute("src");
+          preview?.classList.add("hidden");
+        }
+
+        toast("تم حذف الصورة المرجعية");
+      } catch (error) {
+        console.error(error);
+        toast("تعذر حذف الصورة المرجعية");
+      }
+    });
+
+    panel.appendChild(button);
+  });
+}
+
+// تهيئة المكتبة المشتركة
+async function initializeReferenceLibrary() {
+  try {
+    await refreshReferenceSelectors();
+    setupReferenceDeleteButtons();
+  } catch (error) {
+    console.error("Reference library initialization:", error);
+  }
+}
+
+initializeReferenceLibrary();
+
+window.addEventListener("beforeunload", () => {
+  referencePreviewURLs.forEach(url => URL.revokeObjectURL(url));
+  referencePreviewURLs.clear();
+});
