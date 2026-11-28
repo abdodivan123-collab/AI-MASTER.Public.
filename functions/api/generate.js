@@ -29,13 +29,11 @@ export async function onRequestPost({ request, env }) {
     );
   }
 
-  // اكتشاف وجود أحرف عربية في الوصف
-  const containsArabic = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(prompt);
+  const containsArabic =
+    /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(prompt);
 
-  // الاحتفاظ بالوصف الأصلي إذا كان إنجليزياً
   let finalPrompt = prompt;
 
-  // ترجمة الوصف العربي إلى الإنجليزية تلقائياً
   if (containsArabic) {
     try {
       const translation = await env.AI.run(
@@ -57,17 +55,22 @@ export async function onRequestPost({ request, env }) {
 
       finalPrompt = translation.translated_text.trim();
 
+      // تسجيل نتيجة الترجمة مؤقتاً
+      console.log("AI MASTER ORIGINAL:", prompt);
+      console.log("AI MASTER TRANSLATED:", finalPrompt);
+
     } catch (error) {
+      console.error("AI MASTER TRANSLATION ERROR:", error);
+
       return Response.json(
         {
-          error: "تعذرت ترجمة الوصف إلى الإنجليزية. تحقق من خدمة الترجمة وحاول مجدداً."
+          error: "تعذرت ترجمة الوصف إلى الإنجليزية."
         },
         { status: 502 }
       );
     }
   }
 
-  // توليد الصورة باستخدام محرك FLUX الحالي
   try {
     const result = await env.AI.run(
       "@cf/black-forest-labs/flux-1-schnell",
@@ -86,6 +89,8 @@ export async function onRequestPost({ request, env }) {
     });
 
   } catch (error) {
+    console.error("AI MASTER IMAGE ERROR:", error);
+
     return Response.json(
       {
         error: "Image generation failed. Please try again."
