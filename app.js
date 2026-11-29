@@ -184,12 +184,10 @@ function setupPromptEnhancer() {
     let current = field.value.trim();
     if (!current) return toast("اكتب وصف الصورة أولاً");
 
-    // إذا كان النص الحالي هو النسخة المحسّنة، لا نكرر التعليمات.
     if (enhancedImagePrompt !== null && current === enhancedImagePrompt) {
       return toast("الوصف محسّن بالفعل");
     }
 
-    // إذا عدّل المستخدم النسخة المحسّنة، أزل ذيل التعليمات قبل إعادة التحسين.
     if (current.endsWith(realismInstructions.trim())) {
       current = current.slice(0, -realismInstructions.trim().length).trim();
     }
@@ -885,7 +883,6 @@ function startApp() {
   renderCharacterSelector();
   renderRecent();
 
-  // افتح الصفحة الافتراضية بأمان.
   if (!PAGE_IDS.some(id => $("#" + id)?.classList.contains("active"))) {
     $("#home")?.classList.add("active");
   }
@@ -1188,28 +1185,37 @@ $("#videoReferenceClear")?.addEventListener("click", () => {
   toast("تم إلغاء اختيار الصورة المرجعية");
 });
 
-// ربط الصورة المرجعية بالشخصية عند حفظها
+// ربط الصورة المرجعية بالشخصية عند حفظها — نسخة مصححة
 $("#saveCharacter")?.addEventListener("click", () => {
   const name = $("#charName")?.value.trim();
   const referenceId = $("#charReferenceSelect")?.value || "";
 
   if (!name || !referenceId) return;
 
+  // تسجيل الشخصيات الموجودة قبل مستمع الحفظ الأصلي
+  const previousIds = new Set(
+    getCharacters().map(character => character.id)
+  );
+
+  // الانتظار حتى ينتهي مستمع الحفظ الأصلي
   queueMicrotask(() => {
     const characters = getCharacters();
-    const character = [...characters].reverse().find(item =>
-      item.name?.toLowerCase() === name.toLowerCase()
+
+    // ربط الصورة بالشخصية الجديدة فقط
+    const newCharacter = [...characters].reverse().find(character =>
+      character.name?.toLowerCase() === name.toLowerCase() &&
+      !previousIds.has(character.id)
     );
 
-    if (!character) return;
+    if (!newCharacter) return;
 
-    character.referenceId = referenceId;
+    newCharacter.referenceId = referenceId;
 
     if (writeStorage("ai_master_characters", characters)) {
       toast("تم ربط الصورة المرجعية بالشخصية");
     }
   });
-});
+}, true);
 
 // عند اختيار شخصية، اعرض صورتها المرجعية إن كانت مرتبطة بها
 $("#imageCharacter")?.addEventListener("change", async () => {
