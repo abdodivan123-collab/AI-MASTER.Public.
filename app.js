@@ -1312,3 +1312,13 @@ window.addEventListener("beforeunload", () => {
   referencePreviewURLs.forEach(url => URL.revokeObjectURL(url));
   referencePreviewURLs.clear();
 });
+// AI MASTER — تحديث معاينة الصورة عند اختيار الشخصية
+$("#imageCharacter")?.addEventListener("change", () => {
+  const referenceSelect = $("#imageReferenceSelect");
+
+  if (referenceSelect) {
+    referenceSelect.dispatchEvent(
+      new Event("change", { bubbles: true })
+    );
+  }
+});
